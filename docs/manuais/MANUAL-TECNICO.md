@@ -613,7 +613,7 @@ existe com a separação concluída (não há separação parcial).
 | `I60:Habilitada` | `false` | Liga o envio da I60. Para o fluxo completo, ligue as duas. |
 | `I51:Identificador` | `WEBAPI-I51` | Identificador do EDI no WMS (o número pode mudar). **Em produção é `WEBAPI-I51-Json`** (definido no `appsettings.Production.json` do servidor em 17/11/2026); com o nome do homolog o WMS responde HTTP 400 vazio. A I60 de produção usa `WEBAPI-I60-Json`. |
 | `I51:IntervaloMinutos` | `5` | De quantos em quantos minutos consulta o WMS. |
-| `I51:HorasParaAtraso` | `24` | Sem retorno nesse prazo, a nota vira **Atrasada** e entra no relatório. |
+| `I51:HorasParaAtraso` | `24` | Sem retorno nesse prazo, a nota vira **Atrasada** e entra no relatório. **Em produção: 72** (23/11/2026; com 24 h a separação normal de fim de semana gerava centenas de alertas). |
 | `I51:CampoUnico` | `Numero` | Campo usado na consulta UNICO: `Numero` (nota, 9 dígitos) ou `NroDocumento`. |
 | `I51:CampoQuantidadeSeparada` | `Embalagem` | Campo da I51 usado como quantidade separada: `Embalagem` (`qtdeEmbalagemSep`, a unidade da NF-e/I50) ou `Produto` (`qtdeProdutoSep`, em unidades; comportamento anterior a 17/11/2026). Ver abaixo. |
 | `I51:DiasRetencaoEstado` | `30` | Retenção do estado terminal, XML copiado, brutos e logs de `alertas` (era 60 até 13/11/2026). |
@@ -622,7 +622,8 @@ existe com a separação concluída (não há separação parcial).
 | `I60:MaxTentativasOutro` | `3` | Tentativas para uma resposta não reconhecida, antes de rejeitar a nota. |
 | `I60:TipoOperacaoNota` | `INE` | Operação normal (nunca `IMB`). |
 | `I60:TipoOperacaoEncerrado` | `IMP` | Operação do reenvio quando o DocCarga está encerrado (ENC). |
-| `I60:TpAcaoReenvioImp` | `UPD` | `TpAcao` do reenvio como IMP (`UPD` ou `I`); confirmar no homolog. |
+| `I60:TpAcaoReenvioImp` | `UPD` | `TpAcao` do reenvio como IMP (`UPD` ou `I`). **Em produção: `I`** (23/11/2026, sem UPD). |
+| `I60:ReenviarComUpdSeJaExiste` | `true` | Reenvia uma vez com UPD quando o WMS responde "Nota já existe, TpAcao precisa ser UPD". **Em produção: `false`** (decisão do usuário em 23/11/2026: o UPD não resolvia e pode gerar mais falhas). A nota fica **Rejeitada** com motivo `JaExiste`, aparece no relatório, no alerta e no diagnóstico, e é tratada no WMS. |
 | `RelatorioI60:Hora` | `12:00` | Hora do relatório diário (horário local). |
 
 **Quantidade separada (embalagens × unidades).** O item da I51 traz `qtdeProduto`/`qtdeProdutoSep` em

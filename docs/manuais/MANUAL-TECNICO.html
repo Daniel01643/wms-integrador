@@ -95,8 +95,8 @@
   <p class="capa-sub">Integra&ccedil;&atilde;o autom&aacute;tica de notas fiscais com o WMS</p>
   <p class="capa-tipo">Manual Tecnico</p>
   <div class="capa-meta">
-    <span>Gerado em: 2026-11-18</span>
-    <span>Vers&atilde;o: 2026.11.18-20083f8</span>
+    <span>Gerado em: 2026-11-23</span>
+    <span>Vers&atilde;o: 2026.11.23-fe7af80</span>
   </div>
 </section>
   <header class="hd">
@@ -811,7 +811,7 @@ powershell -ExecutionPolicy Bypass -File .\limpar-extensao-invalida.ps1</code></
 <tr>
 <td><code>I51:HorasParaAtraso</code></td>
 <td><code>24</code></td>
-<td>Sem retorno nesse prazo, a nota vira <strong>Atrasada</strong> e entra no relatório.</td>
+<td>Sem retorno nesse prazo, a nota vira <strong>Atrasada</strong> e entra no relatório. <strong>Em produção: 72</strong> (23/11/2026; com 24 h a separação normal de fim de semana gerava centenas de alertas).</td>
 </tr>
 <tr>
 <td><code>I51:CampoUnico</code></td>
@@ -856,7 +856,12 @@ powershell -ExecutionPolicy Bypass -File .\limpar-extensao-invalida.ps1</code></
 <tr>
 <td><code>I60:TpAcaoReenvioImp</code></td>
 <td><code>UPD</code></td>
-<td><code>TpAcao</code> do reenvio como IMP (<code>UPD</code> ou <code>I</code>); confirmar no homolog.</td>
+<td><code>TpAcao</code> do reenvio como IMP (<code>UPD</code> ou <code>I</code>). <strong>Em produção: <code>I</code></strong> (23/11/2026, sem UPD).</td>
+</tr>
+<tr>
+<td><code>I60:ReenviarComUpdSeJaExiste</code></td>
+<td><code>true</code></td>
+<td>Reenvia uma vez com UPD quando o WMS responde "Nota já existe, TpAcao precisa ser UPD". <strong>Em produção: <code>false</code></strong> (decisão do usuário em 23/11/2026: o UPD não resolvia e pode gerar mais falhas). A nota fica <strong>Rejeitada</strong> com motivo <code>JaExiste</code>, aparece no relatório, no alerta e no diagnóstico, e é tratada no WMS.</td>
 </tr>
 <tr>
 <td><code>RelatorioI60:Hora</code></td>

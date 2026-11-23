@@ -62,6 +62,12 @@ Documento curto para quem voltar ao tema. Primeiro fechamento: 09/11/2026. Pausa
 > alertas de login só para a TI, amostra de memória a cada 15 min com alerta abaixo de 500 MB livres, log HTTP em
 > Warning, limpeza dos logs do NSSM (30 dias), e-mail da I51/I60 com só resumo e problemas no corpo (detalhes no PDF).
 > Situação: 1.153 associadas, 839 aguardando separação, 0 rejeitadas.
+> **23/11/2026 (avaliação de 5 dias):** serviço estável desde 18/11 18:46 (integrador 146–205 MB, sem crescimento;
+> 0 falhas de login em ~2.700 tokens/dia nos 3 servidores do balanceador; diagnóstico das 14:00 enviado todos os dias).
+> 3.159 notas associadas. Ocorrências: 28 XMLs vazios (8 notas) num ZIP da PuxadaTSP em 19/11, reenviados e integrados;
+> 4 notas "já existe" no WMS; 3 com separação zero; 3 TSP de 17/11 sem separação; 298 alertas de Atrasada num dia.
+> **Configuração ajustada no servidor (13:42):** `I51:HorasParaAtraso=72`, `I60:ReenviarComUpdSeJaExiste=false` e
+> `I60:TpAcaoReenvioImp=I` — nota que já existe no WMS só é registrada (Rejeitada/JaExiste), sem UPD (decisão do usuário).
 
 ## 1. Estado na pausa
 
