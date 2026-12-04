@@ -68,6 +68,17 @@ Documento curto para quem voltar ao tema. Primeiro fechamento: 09/11/2026. Pausa
 > 4 notas "já existe" no WMS; 3 com separação zero; 3 TSP de 17/11 sem separação; 298 alertas de Atrasada num dia.
 > **Configuração ajustada no servidor (13:42):** `I51:HorasParaAtraso=72`, `I60:ReenviarComUpdSeJaExiste=false` e
 > `I60:TpAcaoReenvioImp=I` — nota que já existe no WMS só é registrada (Rejeitada/JaExiste), sem UPD (decisão do usuário).
+> **04/12/2026 — correção urgente da I10:** desde 06/11 a I10 mandava `ie = "ISENTO"` para toda empresa (a IE do
+> XML nunca era lida; o modelo tinha "ISENTO" fixo do template). Exemplo: nota 16920006, BEMAX, IE 157135030116.
+> Release **2026.12.04-1 publicada às 16:20**: a I10 passa a enviar `dest/IE` do XML (só dígitos); CPF, `indIEDest`
+> 2/9 ou IE ausente → "ISENTO". Retenção mantida em 30 dias (decisão do usuário).
+> Retrato das empresas cadastradas pelo integrador (diário desde 18/11 + relatórios de 06 a 18/11), no servidor em
+> `C:\Friozem\importacao_notas\data\i10-update\empresas-i10_20261204_1626.csv` (dados reais, fora do git): 3.890
+> destinatários (689 CNPJ, 3.201 CPF); **364 com IE no XML precisam de update** (todos `indIEDest=1`); 3.526 já
+> estão certos como ISENTO. Update (I10 com `tpacao=U`) ainda **não** executado: testar no homolog antes.
+> **Atenção no servidor:** o PATH de máquina perdeu `C:\Windows\system32`, `C:\Windows` e
+> `C:\Windows\System32\WindowsPowerShell\v1.0` (algum instalador sobrescreveu). O integrador não depende disso,
+> mas tarefas agendadas e scripts que chamam `schtasks`/`powershell` sem caminho completo falham. Corrigir com a TI.
 
 ## 1. Estado na pausa
 
