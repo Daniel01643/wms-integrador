@@ -75,7 +75,10 @@ Documento curto para quem voltar ao tema. Primeiro fechamento: 09/11/2026. Pausa
 > Retrato das empresas cadastradas pelo integrador (diário desde 18/11 + relatórios de 06 a 18/11), no servidor em
 > `C:\Friozem\importacao_notas\data\i10-update\empresas-i10_20261204_1626.csv` (dados reais, fora do git): 3.890
 > destinatários (689 CNPJ, 3.201 CPF); **364 com IE no XML precisam de update** (todos `indIEDest=1`); 3.526 já
-> estão certos como ISENTO. Update (I10 com `tpacao=U`) ainda **não** executado: testar no homolog antes.
+> estão certos como ISENTO. **Update executado em produção em 04/12** (decisão do usuário, sem homolog), com a
+> release **2026.12.04-2** (CLI `--atualizar-i10`, publicada às 17:01): simulação 364/364; BEMAX primeiro (tx 148310087,
+> "Registrado com sucesso"); depois as outras 363 entre 17:03 e 17:06, **364 de 364 "Registrado com sucesso"**, 0 erros.
+> Resultados no servidor: `data\i10-update\resultado-canario.csv` e `resultado-geral.csv`.
 > **Atenção no servidor:** o PATH de máquina perdeu `C:\Windows\system32`, `C:\Windows` e
 > `C:\Windows\System32\WindowsPowerShell\v1.0` (algum instalador sobrescreveu). O integrador não depende disso,
 > mas tarefas agendadas e scripts que chamam `schtasks`/`powershell` sem caminho completo falham. Corrigir com a TI.
