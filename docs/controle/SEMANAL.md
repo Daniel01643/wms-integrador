@@ -47,13 +47,23 @@ quantidade da I60 (retomar terça 03/11).
 
 ---
 
-## Semana 2026-W47 (17/nov a 23/nov) — em aberto (monitoramento)
+## Semana 2026-W49 (30/nov a 06/dez) — manutenção
+
+| Data | Humana | IA | Total | Marcos |
+|------|--------|-----|-------|--------|
+| 2026-12-04 | 4,0 | 3,0 | 7,0 | Correção urgente da I10 (IE do XML em vez de ISENTO, release 2026.12.04-1); update de 364 empresas no WMS (2026.12.04-2, 364/364 OK) |
+| **Total** | **4,0** | **3,0** | **7,0** | |
+
+A partir de 04/12/2026 o projeto está em **modo de manutenção**.
+
+## Semana 2026-W47 (17/nov a 23/nov) — fechada
 
 | Data | Humana | IA | Total | Marcos |
 |------|--------|-----|-------|--------|
 | 2026-11-17 | 2,0 | 3,0 | 5,0 | I51 com identificador `WEBAPI-I51-Json`; I60 cadastrada no WMS; I60 parada e religada (duplicação de DocCarga no WMS); release 2026.11.17-1 (quantidade em embalagens); 610 associadas |
 | 2026-11-18 | 3,0 | 7,0 | 10,0 | Travamento do servidor por memória de outros sistemas; release 2026.11.18-1 (Diagnóstico agente integrador 14:00 só TI, alertas técnicos, memória, log HTTP, e-mail I60 enxuto) |
-| **Total parcial (até 18/11)** | **5,0** | **10,0** | **15,0** | |
+| 2026-11-23 | não informada | 1,0 | 1,0 | Avaliação de 5 dias em produção; Atrasada em 72 h e sem reenvio UPD |
+| **Total da semana** | **5,0** | **11,0** | **16,0** | |
 
 **Estado em 17/11.** Produção na release 2026.11.17-1. Fluxo I50 → separação → I51 → I60 funcionando em produção
 (610 notas associadas, 0 rejeitadas). Monitoramento pelas manhãs até 20/11.

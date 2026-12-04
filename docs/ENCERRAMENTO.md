@@ -2,6 +2,10 @@
 
 Documento curto para quem voltar ao tema. Primeiro fechamento: 09/11/2026. Pausa: 10/11/2026.
 
+> ## MODO DE MANUTENÇÃO (desde 04/12/2026)
+> Produção na release **2026.12.04-2**. O projeto foi finalizado em 16/11/2026 e desde 04/12/2026 só recebe
+> manutenção do integrador quando necessário. Última manutenção: correção da IE na I10 e update de 364 empresas.
+
 > ## PROJETO FINALIZADO (travado em 16/11/2026)
 > Produção na release **2026.11.16-3** (SRVAPPALC02). Puxada e Puxada TSP, I50 com `PIC;FEF;PLL`, janela de
 > silêncio de 20 s, retenção de 30 dias, I51 → I60 ligada, tela de devolução no ar
