@@ -1,0 +1,1 @@
+﻿{"verdict":"APPROVED","findings":["Sem envio real ao WMS (apenas cliente falso): rodar --simular e depois --limite 1 antes do lote (nao bloqueante)","Intervalo entre envios e truncamento de 300 caracteres sem teste dedicado (nao bloqueante)"],"reviewDoc":"c:\\wms-integrador\\.agents\\tasks\\review-atualizar-i10.md"}
