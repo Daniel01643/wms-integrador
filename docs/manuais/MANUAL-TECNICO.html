@@ -95,8 +95,8 @@
   <p class="capa-sub">Integra&ccedil;&atilde;o autom&aacute;tica de notas fiscais com o WMS</p>
   <p class="capa-tipo">Manual Tecnico</p>
   <div class="capa-meta">
-    <span>Gerado em: 2026-11-23</span>
-    <span>Vers&atilde;o: 2026.11.23-fe7af80</span>
+    <span>Gerado em: 2026-12-04</span>
+    <span>Vers&atilde;o: 2026.12.04-2b7475d</span>
   </div>
 </section>
   <header class="hd">
@@ -132,6 +132,7 @@ powershell -ExecutionPolicy Bypass -File .\&lt;script&gt;.ps1 &lt;parâmetros&gt
 <li><a href="#86-última-alternativa-tela-de-devolução-pela-i40-seção-removível">8.6. Última alternativa: tela de devolução pela I40 (seção removível)</a> (inclui o login simples)</li>
 <li><a href="#87-falha-de-login-do-wms-401-no-gettoken-tipos-de-separação-e-espera-de-coleta-release-20261116-1">8.7. Falha de login do WMS (401), tipos de separação e espera de coleta</a></li>
 <li><a href="#88-diagnóstico-agente-integrador-e-mail-técnico-diário-da-ti">8.8. Diagnóstico agente integrador (e-mail técnico diário da TI)</a></li>
+<li><a href="#89-atualização-das-empresas-já-cadastradas-i10-com-tpacaou---atualizar-i10">8.9. Atualização das empresas já cadastradas (I10 com tpacao=U)</a></li>
 </ul>
 <ol>
 <li><a href="#9-publicar-nova-versão-e-rollback">Publicar nova versão e rollback</a></li>
@@ -1013,6 +1014,20 @@ powershell -ExecutionPolicy Bypass -File .\limpar-extensao-invalida.ps1</code></
 <li><strong>Alerta:</strong> com a memória física livre abaixo de <code>Diagnostico:AlertaMemoriaLivreMb</code> (500 MB) em 2 amostras seguidas, a TI recebe 1 e-mail "memória livre do servidor baixa" (livre, memória do integrador e 5 maiores consumidores), no máximo 1 por hora (vale também depois de reiniciar o serviço: o evento <code>saude-alerta</code> fica no diário). Só destinatários de diagnóstico; respeita <code>Email:Habilitado</code>.</li>
 <li><strong>Como agir:</strong> se o mínimo de memória livre ficar baixo e o integrador estiver na faixa de 80 a 250 MB, o problema é de outro processo do servidor (aparece na lista de consumidores). Memória privada do integrador acima de ~500 MB ou crescendo entre dias é motivo para avisar a IA de apoio.</li>
 </ul>
+<h3>8.9. Atualização das empresas já cadastradas (I10 com <code>tpacao=U</code>): <code>--atualizar-i10</code></h3>
+<p>Contexto: até 04/12/2026 a I10 (empresa) ia sempre com <code>ie="ISENTO"</code>. A release 2026.12.04-1 corrigiu as notas novas (a IE vem de <code>dest/IE</code> do XML; CPF, <code>indIEDest</code> 2 ou 9 e IE ausente continuam <code>ISENTO</code>). Esta CLI corrige as empresas que o integrador já tinha cadastrado, reenviando a I10 com <code>tpacao=U</code>.</p>
+<pre><code>&amp; 'C:\Friozem\importacao_notas\app\current\KitWmsIntegrador.Worker.exe' --atualizar-i10 --csv &lt;retrato.csv&gt; [--simular] [--limite N] [--intervalo-ms 300] [--saida &lt;resultado.csv&gt;] [--pular-ok &lt;resultado-anterior.csv&gt;]</code></pre>
+<ul>
+<li><strong>Entrada (<code>--csv</code>):</strong> o retrato das empresas (separador <code>;</code>, UTF-8 com ou sem BOM, cabeçalho <code>Documento;Tipo;Nome;IndIEDest;IeXml;IeCorreta;PrecisaUpdate;...;Chave;...</code>). Só as linhas com <code>PrecisaUpdate=SIM</code> entram; as demais são ignoradas. Documento repetido é enviado uma vez (as repetições saem como <code>PULADO</code>).</li>
+<li><strong>XML:</strong> para cada linha, procura <code>NFE&lt;Chave&gt;.XML</code> (sem diferenciar maiúsculas) em <code>Processados</code> e <code>Erro</code>, em qualquer subpasta, e usa o mais recente. O payload é o mesmo da I10 do serviço (mesmo <code>ConstrutorI10</code>), só com <code>tpacao=U</code>, e a IE sai pela regra nova. Sem XML, a linha vira <code>SEM_XML</code> e nada é enviado.</li>
+<li><strong>Configuração e envio:</strong> usa a mesma configuração do serviço (<code>appsettings</code>, ambiente, <code>WMS__Usuario</code>/<code>WMS__Senha</code>) e o mesmo cliente WMS (token por envio e proteção contra falha de autenticação). Não manda e-mail de alerta. Nunca imprime token, usuário nem senha.</li>
+<li><strong><code>--simular</code>:</strong> não chama o WMS. Mostra, por linha, documento, nome e a IE que seria enviada (status <code>SIMULADO</code>).</li>
+<li><strong><code>--limite N</code>:</strong> processa no máximo N linhas (use <code>--limite 1</code> como canário antes do lote). <strong><code>--intervalo-ms</code>:</strong> pausa entre os envios (padrão 300).</li>
+<li><strong>Resultado:</strong> CSV <code>Documento;Nome;IeEnviada;Status;Transacao;Mensagem;DataHora</code> (UTF-8 com BOM), por padrão ao lado do <code>--csv</code> com o nome <code>&lt;csv&gt;-resultado-&lt;data-hora&gt;.csv</code> (ou o caminho de <code>--saida</code>). Status: <code>OK</code> (resposta <code>sucesso=S</code> ou "Registrado com sucesso"), <code>ERRO</code>, <code>SIMULADO</code>, <code>SEM_XML</code>, <code>PULADO</code>. A mensagem é cortada em 300 caracteres. No fim, imprime o resumo (total, OK, ERRO, SEM_XML).</li>
+<li><strong>Reexecução segura:</strong> <code>--pular-ok &lt;resultado-anterior.csv&gt;</code> pula os documentos que já estão <code>OK</code> naquele resultado. Se a autenticação do WMS ficar indisponível, a execução para com uma mensagem clara e as linhas não processadas continuam pendentes: rode de novo com <code>--pular-ok</code>.</li>
+<li><strong>Código de saída:</strong> 0 sem <code>ERRO</code>; 1 com <code>ERRO</code> ou com a execução interrompida pela autenticação; 2 para uso inválido (parâmetro errado, CSV ausente, credenciais ausentes fora do <code>--simular</code>).</li>
+<li><strong>Ordem recomendada:</strong> <code>--simular</code> no lote inteiro, depois <code>--limite 1</code> (canário), conferir o cadastro no WMS e então o lote completo. O CSV do retrato e o de resultado trazem dados de clientes: não versionar nem enviar por e-mail.</li>
+</ul>
 <h2>9. Publicar nova versão e rollback</h2>
 <p>O <code>.zip</code> da nova versão é gerado <strong>na máquina de build</strong> (ver seção 0), rodando o <code>deploy\publicar.ps1</code> do repositório; o arquivo sai em <code>artifacts\&lt;versao&gt;\</code>. Copie esse <code>.zip</code> para o servidor (ex.: <code>C:\temp</code>) e faça o resto <strong>no servidor</strong>.</p>
 <p><strong>Publicar uma nova release</strong> (no servidor) com <code>publicar-release.ps1</code>, a partir de <code>C:\Friozem\importacao_notas\tools\deploy</code>. Informe a origem (<code>-ReleaseZip</code> <strong>ou</strong> <code>-ReleaseDir</code>, nunca os dois):</p>
@@ -1123,6 +1138,11 @@ powershell -ExecutionPolicy Bypass -File .\remover.ps1 -LimparPastas -Confirm</c
 <th>Precisa reiniciar o serviço?</th>
 </tr></thead>
 <tbody>
+<tr>
+<td>Atualizar a IE das empresas já cadastradas na I10</td>
+<td><code>KitWmsIntegrador.Worker.exe --atualizar-i10 --csv &lt;retrato.csv&gt; --simular</code> (depois <code>--limite 1</code>, depois o lote; seção 8.9)</td>
+<td>Não</td>
+</tr>
 <tr>
 <td>Ver situação do serviço</td>
 <td><code>tools\deploy\servico.ps1 -Acao Status</code></td>

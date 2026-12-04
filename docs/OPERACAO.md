@@ -649,3 +649,21 @@ Contexto de 18/11/2026: o SRVAPPALC02 travou duas vezes por memória virtual bai
 - **Brutos da I51:** `Estado\i51\brutos\processados` já era limpo no ciclo diário da I51 por `I51:DiasRetencaoEstado` (padrão 30). Confirmado por teste; nada mudou.
 - **Amostra de memória:** a cada `Diagnostico:IntervaloAmostraMinutos` (15) o serviço grava no diário (`saude-amostra`): working set e memória privada do processo, handles, threads, memória física livre e total do servidor, memória virtual comprometida (RAM + arquivo de paginação, via `GlobalMemoryStatusEx`) e os 5 processos que mais usam memória (nome e MB). Compatível com Windows Server 2012 R2, sem pacote novo. Falha de coleta nunca derruba o serviço. A "paginação" mostrada é a memória virtual comprometida, o número que o Windows usa no aviso de memória virtual baixa (evento 2004); não é a ocupação do arquivo `pagefile.sys` em si.
 - **Alerta de memória:** com a memória física livre abaixo de `Diagnostico:AlertaMemoriaLivreMb` (500 MB) em 2 amostras seguidas (30 min com o intervalo padrão), a TI recebe 1 e-mail ("memória livre do servidor baixa") com a memória livre, a do integrador e os 5 maiores consumidores; no máximo 1 por hora, inclusive depois de reiniciar o serviço (o último alerta fica no diário). Cada alerta também grava `saude-alerta` no diário e aparece no Diagnóstico das 14:00. Com `Email:Habilitado=false` só é registrado.
+
+## 14. Atualização das empresas já cadastradas (I10 com `tpacao=U`): `--atualizar-i10`
+
+Contexto: até 04/12/2026 a I10 (empresa) ia sempre com `ie="ISENTO"`. A release 2026.12.04-1 corrigiu as notas novas (a IE vem de `dest/IE` do XML; CPF, `indIEDest` 2 ou 9 e IE ausente continuam `ISENTO`). Esta CLI corrige as empresas que o integrador já tinha cadastrado, reenviando a I10 com `tpacao=U`.
+
+```powershell
+& 'C:\Friozem\importacao_notas\app\current\KitWmsIntegrador.Worker.exe' --atualizar-i10 --csv <retrato.csv> [--simular] [--limite N] [--intervalo-ms 300] [--saida <resultado.csv>] [--pular-ok <resultado-anterior.csv>]
+```
+
+- **Entrada (`--csv`):** o retrato das empresas (separador `;`, UTF-8 com ou sem BOM, cabeçalho `Documento;Tipo;Nome;IndIEDest;IeXml;IeCorreta;PrecisaUpdate;...;Chave;...`). Só as linhas com `PrecisaUpdate=SIM` entram; as demais são ignoradas. Documento repetido é enviado uma vez (as repetições saem como `PULADO`).
+- **XML:** para cada linha, procura `NFE<Chave>.XML` (sem diferenciar maiúsculas) em `Processados` e `Erro`, em qualquer subpasta, e usa o mais recente. O payload é o mesmo da I10 do serviço (mesmo `ConstrutorI10`), só com `tpacao=U`, e a IE sai pela regra nova. Sem XML, a linha vira `SEM_XML` e nada é enviado.
+- **Configuração e envio:** usa a mesma configuração do serviço (`appsettings`, ambiente, `WMS__Usuario`/`WMS__Senha`) e o mesmo cliente WMS (token por envio e proteção contra falha de autenticação). Não manda e-mail de alerta. Nunca imprime token, usuário nem senha.
+- **`--simular`:** não chama o WMS. Mostra, por linha, documento, nome e a IE que seria enviada (status `SIMULADO`).
+- **`--limite N`:** processa no máximo N linhas (use `--limite 1` como canário antes do lote). **`--intervalo-ms`:** pausa entre os envios (padrão 300).
+- **Resultado:** CSV `Documento;Nome;IeEnviada;Status;Transacao;Mensagem;DataHora` (UTF-8 com BOM), por padrão ao lado do `--csv` com o nome `<csv>-resultado-<data-hora>.csv` (ou o caminho de `--saida`). Status: `OK` (resposta `sucesso=S` ou "Registrado com sucesso"), `ERRO`, `SIMULADO`, `SEM_XML`, `PULADO`. A mensagem é cortada em 300 caracteres. No fim, imprime o resumo (total, OK, ERRO, SEM_XML).
+- **Reexecução segura:** `--pular-ok <resultado-anterior.csv>` pula os documentos que já estão `OK` naquele resultado. Se a autenticação do WMS ficar indisponível, a execução para com uma mensagem clara e as linhas não processadas continuam pendentes: rode de novo com `--pular-ok`.
+- **Código de saída:** 0 sem `ERRO`; 1 com `ERRO` ou com a execução interrompida pela autenticação; 2 para uso inválido (parâmetro errado, CSV ausente, credenciais ausentes fora do `--simular`).
+- **Ordem recomendada:** `--simular` no lote inteiro, depois `--limite 1` (canário), conferir o cadastro no WMS e então o lote completo. O CSV do retrato e o de resultado trazem dados de clientes: não versionar nem enviar por e-mail.

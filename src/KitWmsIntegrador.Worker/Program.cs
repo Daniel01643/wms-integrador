@@ -66,6 +66,12 @@ if (args.Contains(EnvioManualI40.Argumento))
     return await EnvioManualI40.ExecutarAsync(args);
 }
 
+// Atualização das empresas (I10 com tpacao=U e a IE correta do XML): --atualizar-i10 --csv <arquivo> [--simular] [--limite N].
+if (args.Contains(AtualizarI10.Argumento))
+{
+    return await AtualizarI10.ExecutarAsync(args);
+}
+
 // Mesma configuração das CLIs manuais (ConfiguracaoAplicacao): raiz de conteúdo = pasta do exe, ambiente Production por padrão.
 var builder = Host.CreateApplicationBuilder(ConfiguracaoAplicacao.CriarSettings(args));
 

@@ -22,7 +22,10 @@ public sealed class ConstrutorI10 : IConstrutorI10
     }
 
     /// <inheritdoc />
-    public PayloadI10 Construir(NotaFiscal nota)
+    public PayloadI10 Construir(NotaFiscal nota) => Construir(nota, "I");
+
+    /// <summary>Igual a <see cref="Construir(NotaFiscal)"/>, com <c>tpacao</c> explícito (ex.: <c>U</c> na atualização das empresas).</summary>
+    public PayloadI10 Construir(NotaFiscal nota, string tpacao)
     {
         ArgumentNullException.ThrowIfNull(nota);
 
@@ -39,6 +42,7 @@ public sealed class ConstrutorI10 : IConstrutorI10
             Uf = endereco?.Uf ?? string.Empty,
             Cep = FormatoWms.Cep(endereco?.Cep),
             Ie = InscricaoEstadual(nota),
+            Tpacao = string.IsNullOrWhiteSpace(tpacao) ? "I" : tpacao.Trim(),
 
             // CONFIG operacional (não hardcoded), com máscara.
             CnpjArmazem = FormatoWms.Documento(_operacional.CnpjArmazem),

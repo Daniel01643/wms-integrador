@@ -242,7 +242,10 @@ public sealed class ProcessadorI60Separacao
     {
         if (ExigeUpd(r))
         {
-            Rejeitar(nota, MotivoI60.JaExiste, "Nota já existe no WMS e o reenvio UPD não resolveu. " + r.Resumo, r, op, tp);
+            var texto = _i60.ReenviarComUpdSeJaExiste
+                ? "Nota já existe no WMS e o reenvio UPD não resolveu. "
+                : "Nota já existe no WMS (registrada, sem reenvio UPD). ";
+            Rejeitar(nota, MotivoI60.JaExiste, texto + r.Resumo, r, op, tp);
             return Desfecho.Rejeitada;
         }
 

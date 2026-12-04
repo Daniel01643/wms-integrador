@@ -251,6 +251,8 @@ public class ProcessadorI60SeparacaoTests : IDisposable
         await Processar();
         Assert.Equal(1, _amb.Wms.ChamadasI60);
         Assert.Equal(MotivoI60.JaExiste, _amb.Nota(100).Motivo);
+        Assert.Contains("Nota já existe no WMS (registrada, sem reenvio UPD)", _amb.Nota(100).Mensagem);
+        Assert.DoesNotContain("não resolveu", _amb.Nota(100).Mensagem);
     }
 
     // ---- Classificação do resultado ----

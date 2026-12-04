@@ -43,6 +43,7 @@ powershell -ExecutionPolicy Bypass -File .\<script>.ps1 <parâmetros>
    - [8.6. Última alternativa: tela de devolução pela I40 (seção removível)](#86-última-alternativa-tela-de-devolução-pela-i40-seção-removível) (inclui o login simples)
    - [8.7. Falha de login do WMS (401), tipos de separação e espera de coleta](#87-falha-de-login-do-wms-401-no-gettoken-tipos-de-separação-e-espera-de-coleta-release-20261116-1)
    - [8.8. Diagnóstico agente integrador (e-mail técnico diário da TI)](#88-diagnóstico-agente-integrador-e-mail-técnico-diário-da-ti)
+   - [8.9. Atualização das empresas já cadastradas (I10 com tpacao=U)](#89-atualização-das-empresas-já-cadastradas-i10-com-tpacaou---atualizar-i10)
 9. [Publicar nova versão e rollback](#9-publicar-nova-versão-e-rollback)
 10. [Estado e telemetria (não mexer)](#10-estado-e-telemetria-não-mexer)
 11. [O serviço não sobe — diagnóstico e TLS 1.2](#11-o-serviço-não-sobe--diagnóstico-e-tls-12)
@@ -860,6 +861,24 @@ E-mail **somente para a TI**, todo dia às 14:00 (inclusive sábado e domingo), 
 - **No e-mail das 14:00:** número de amostras, pico e média do working set do integrador, pico da memória privada, de handles e de threads, **mínimo de memória livre do servidor** (e a hora), pico de memória virtual comprometida, alertas enviados e a lista dos 5 maiores consumidores no momento do pico do integrador e no momento do mínimo de memória livre. Sem amostras, a seção diz isso.
 - **Alerta:** com a memória física livre abaixo de `Diagnostico:AlertaMemoriaLivreMb` (500 MB) em 2 amostras seguidas, a TI recebe 1 e-mail "memória livre do servidor baixa" (livre, memória do integrador e 5 maiores consumidores), no máximo 1 por hora (vale também depois de reiniciar o serviço: o evento `saude-alerta` fica no diário). Só destinatários de diagnóstico; respeita `Email:Habilitado`.
 - **Como agir:** se o mínimo de memória livre ficar baixo e o integrador estiver na faixa de 80 a 250 MB, o problema é de outro processo do servidor (aparece na lista de consumidores). Memória privada do integrador acima de ~500 MB ou crescendo entre dias é motivo para avisar a IA de apoio.
+### 8.9. Atualização das empresas já cadastradas (I10 com `tpacao=U`): `--atualizar-i10`
+
+Contexto: até 04/12/2026 a I10 (empresa) ia sempre com `ie="ISENTO"`. A release 2026.12.04-1 corrigiu as notas novas (a IE vem de `dest/IE` do XML; CPF, `indIEDest` 2 ou 9 e IE ausente continuam `ISENTO`). Esta CLI corrige as empresas que o integrador já tinha cadastrado, reenviando a I10 com `tpacao=U`.
+
+```powershell
+& 'C:\Friozem\importacao_notas\app\current\KitWmsIntegrador.Worker.exe' --atualizar-i10 --csv <retrato.csv> [--simular] [--limite N] [--intervalo-ms 300] [--saida <resultado.csv>] [--pular-ok <resultado-anterior.csv>]
+```
+
+- **Entrada (`--csv`):** o retrato das empresas (separador `;`, UTF-8 com ou sem BOM, cabeçalho `Documento;Tipo;Nome;IndIEDest;IeXml;IeCorreta;PrecisaUpdate;...;Chave;...`). Só as linhas com `PrecisaUpdate=SIM` entram; as demais são ignoradas. Documento repetido é enviado uma vez (as repetições saem como `PULADO`).
+- **XML:** para cada linha, procura `NFE<Chave>.XML` (sem diferenciar maiúsculas) em `Processados` e `Erro`, em qualquer subpasta, e usa o mais recente. O payload é o mesmo da I10 do serviço (mesmo `ConstrutorI10`), só com `tpacao=U`, e a IE sai pela regra nova. Sem XML, a linha vira `SEM_XML` e nada é enviado.
+- **Configuração e envio:** usa a mesma configuração do serviço (`appsettings`, ambiente, `WMS__Usuario`/`WMS__Senha`) e o mesmo cliente WMS (token por envio e proteção contra falha de autenticação). Não manda e-mail de alerta. Nunca imprime token, usuário nem senha.
+- **`--simular`:** não chama o WMS. Mostra, por linha, documento, nome e a IE que seria enviada (status `SIMULADO`).
+- **`--limite N`:** processa no máximo N linhas (use `--limite 1` como canário antes do lote). **`--intervalo-ms`:** pausa entre os envios (padrão 300).
+- **Resultado:** CSV `Documento;Nome;IeEnviada;Status;Transacao;Mensagem;DataHora` (UTF-8 com BOM), por padrão ao lado do `--csv` com o nome `<csv>-resultado-<data-hora>.csv` (ou o caminho de `--saida`). Status: `OK` (resposta `sucesso=S` ou "Registrado com sucesso"), `ERRO`, `SIMULADO`, `SEM_XML`, `PULADO`. A mensagem é cortada em 300 caracteres. No fim, imprime o resumo (total, OK, ERRO, SEM_XML).
+- **Reexecução segura:** `--pular-ok <resultado-anterior.csv>` pula os documentos que já estão `OK` naquele resultado. Se a autenticação do WMS ficar indisponível, a execução para com uma mensagem clara e as linhas não processadas continuam pendentes: rode de novo com `--pular-ok`.
+- **Código de saída:** 0 sem `ERRO`; 1 com `ERRO` ou com a execução interrompida pela autenticação; 2 para uso inválido (parâmetro errado, CSV ausente, credenciais ausentes fora do `--simular`).
+- **Ordem recomendada:** `--simular` no lote inteiro, depois `--limite 1` (canário), conferir o cadastro no WMS e então o lote completo. O CSV do retrato e o de resultado trazem dados de clientes: não versionar nem enviar por e-mail.
+
 ## 9. Publicar nova versão e rollback
 
 O `.zip` da nova versão é gerado **na máquina de build** (ver seção 0), rodando o
@@ -1001,6 +1020,7 @@ arquivos de config ficam em **`C:\Friozem\importacao_notas\config\`**.
 
 | Quero fazer | Arquivo / comando (no servidor) | Precisa reiniciar o serviço? |
 |---|---|---|
+| Atualizar a IE das empresas já cadastradas na I10 | `KitWmsIntegrador.Worker.exe --atualizar-i10 --csv <retrato.csv> --simular` (depois `--limite 1`, depois o lote; seção 8.9) | Não |
 | Ver situação do serviço | `tools\deploy\servico.ps1 -Acao Status` | — |
 | Iniciar / parar / reiniciar | `tools\deploy\servico.ps1 -Acao Start\|Stop\|Restart` | — (é a própria ação) |
 | Ver logs | `logs\worker.out.log` / `logs\worker.err.log` | Não |
