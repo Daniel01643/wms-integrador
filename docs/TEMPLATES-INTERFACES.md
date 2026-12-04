@@ -187,7 +187,7 @@ não disponíveis no XML: vazio `""` ou default documentado. `indireto="CL"` (cl
       "razaosocial": "EMPRESA TESTE",                  // dest/xNome
       "titular": "TESTE",
       "cnpj": "02.999.460/9999-72",                    // CHAVE — dest/CNPJ
-      "ie": "ISENTO",                                  // dest/IE se houver, senão ISENTO
+      "ie": "ISENTO",                                  // dest/IE normalizada (sem . / - e espaços); ISENTO se CPF, indIEDest 2/9 ou IE ausente
       "endereco": "R: 15 DE ABRIL",                    // enderDest/xLgr
       "numero": "555",                                 // enderDest/nro
       "complemento": "Sl. 12",                         // enderDest/xCpl

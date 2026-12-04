@@ -86,7 +86,7 @@ public class ConstrutorI10Tests
         // indireto confirmado BRF = "IN" (INDIRETO), não "CL".
         Assert.Equal("IN", empresa.Indireto);
         Assert.Equal("I", empresa.Tpacao);
-        Assert.Equal("ISENTO", empresa.Ie);
+        Assert.Equal("ISENTO", empresa.Ie); // XML1: indIEDest=9 sem IE
         Assert.Equal("B", empresa.Classe);
     }
 
@@ -102,4 +102,44 @@ public class ConstrutorI10Tests
         Assert.Contains("\"cnpjArmazem\":\"14.605.065/0001-75\"", json);
         Assert.Contains("\"deposito\":\"JD\"", json);
     }
+
+    private static NotaFiscal LerSintetica(string destInterno)
+    {
+        var xml = "<nfeProc xmlns=\"http://www.portalfiscal.inf.br/nfe\"><NFe><infNFe Id=\"NFe35260100000000000000550010000000011000000011\">" +
+                  "<ide><nNF>1</nNF></ide><emit><CNPJ>00000000000191</CNPJ><xNome>EMIT</xNome></emit>" +
+                  "<dest>" + destInterno + "<xNome>DEST TESTE</xNome></dest></infNFe></NFe></nfeProc>";
+        using var s = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(xml));
+        return new LeitorNotaFiscalXml().Parse(s, "sintetico.xml");
+    }
+
+    private string IeDe(string destInterno) =>
+        Assert.Single(Criar().Construir(LerSintetica(destInterno)).Empresa).Ie;
+
+    [Fact]
+    public void Ie_ContribuinteComIe_EnviaDigitosDaIe() =>
+        Assert.Equal("111222333444", IeDe("<CNPJ>11222333000181</CNPJ><IE>111222333444</IE><indIEDest>1</indIEDest>"));
+
+    [Fact]
+    public void Ie_ComFormatacao_Normaliza() =>
+        Assert.Equal("111222333444", IeDe("<CNPJ>11222333000181</CNPJ><IE> 111.222.333-444 </IE><indIEDest>1</indIEDest>"));
+
+    [Fact]
+    public void Ie_Cpf_SempreIsento() =>
+        Assert.Equal("ISENTO", IeDe("<CPF>12345678909</CPF><IE>111222333444</IE><indIEDest>1</indIEDest>"));
+
+    [Fact]
+    public void Ie_IndIeDest2_Isento() =>
+        Assert.Equal("ISENTO", IeDe("<CNPJ>11222333000181</CNPJ><indIEDest>2</indIEDest>"));
+
+    [Fact]
+    public void Ie_IndIeDest9SemIe_Isento() =>
+        Assert.Equal("ISENTO", IeDe("<CNPJ>11222333000181</CNPJ><indIEDest>9</indIEDest>"));
+
+    [Fact]
+    public void Ie_LiteralIsento_Isento() =>
+        Assert.Equal("ISENTO", IeDe("<CNPJ>11222333000181</CNPJ><IE>ISENTO</IE><indIEDest>1</indIEDest>"));
+
+    [Fact]
+    public void Ie_SemElementos_Isento() =>
+        Assert.Equal("ISENTO", IeDe("<CNPJ>11222333000181</CNPJ>"));
 }

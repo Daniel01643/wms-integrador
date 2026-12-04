@@ -42,6 +42,8 @@ public sealed class LeitorNotaFiscalXml
         string emitNome = string.Empty;
         string destCnpj = string.Empty;
         string destNome = string.Empty;
+        string destIe = string.Empty;
+        string destIndIe = string.Empty;
         EnderecoDestinatario? endereco = null;
         var itens = new List<ItemNota>();
         decimal? valorTotal = null;
@@ -90,7 +92,7 @@ public sealed class LeitorNotaFiscalXml
                     break;
 
                 case "dest":
-                    (destCnpj, destNome, endereco) = LerDestinatario(reader.ReadSubtree());
+                    (destCnpj, destNome, endereco, destIe, destIndIe) = LerDestinatario(reader.ReadSubtree());
                     break;
 
                 case "det":
@@ -139,6 +141,8 @@ public sealed class LeitorNotaFiscalXml
             EmitenteNome = emitNome,
             DestinatarioCnpj = destCnpj,
             DestinatarioNome = destNome,
+            DestinatarioIe = destIe,
+            DestinatarioIndIeDest = destIndIe,
             Endereco = endereco,
             Itens = itens,
             ValorTotal = valorTotal,
@@ -256,10 +260,11 @@ public sealed class LeitorNotaFiscalXml
         return (cnpj, nome);
     }
 
-    private static (string cnpj, string nome, EnderecoDestinatario? endereco) LerDestinatario(XmlReader dest)
+    private static (string cnpj, string nome, EnderecoDestinatario? endereco, string ie, string indIeDest) LerDestinatario(XmlReader dest)
     {
         string cnpj = string.Empty, nome = string.Empty;
         EnderecoDestinatario? endereco = null;
+        string ie = string.Empty, indIeDest = string.Empty;
 
         ParaCadaFilho(dest, r =>
         {
@@ -275,12 +280,14 @@ public sealed class LeitorNotaFiscalXml
                     }
                     return true;
                 case "xNome": nome = r.ReadElementContentAsString(); return true;
+                case "IE": ie = r.ReadElementContentAsString(); return true;
+                case "indIEDest": indIeDest = r.ReadElementContentAsString(); return true;
                 case "enderDest": endereco = LerEndereco(r.ReadSubtree()); return true;
                 default: return false;
             }
         });
 
-        return (cnpj, nome, endereco);
+        return (cnpj, nome, endereco, ie, indIeDest);
     }
 
     private static EnderecoDestinatario LerEndereco(XmlReader ender)

@@ -33,6 +33,12 @@ public record NotaFiscal
     /// <summary>Nome do destinatário — <c>dest/xNome</c>.</summary>
     public string DestinatarioNome { get; init; } = string.Empty;
 
+    /// <summary>Inscrição estadual do destinatário — <c>dest/IE</c> (vazio se ausente).</summary>
+    public string DestinatarioIe { get; init; } = string.Empty;
+
+    /// <summary>Indicador de IE do destinatário — <c>dest/indIEDest</c> (1, 2 ou 9; vazio se ausente).</summary>
+    public string DestinatarioIndIeDest { get; init; } = string.Empty;
+
     /// <summary>Endereço do destinatário — <c>dest/enderDest</c>.</summary>
     public EnderecoDestinatario? Endereco { get; init; }
 

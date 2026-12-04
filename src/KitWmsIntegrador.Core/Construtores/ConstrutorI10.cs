@@ -38,6 +38,7 @@ public sealed class ConstrutorI10 : IConstrutorI10
             Cidade = endereco?.Municipio ?? string.Empty,
             Uf = endereco?.Uf ?? string.Empty,
             Cep = FormatoWms.Cep(endereco?.Cep),
+            Ie = InscricaoEstadual(nota),
 
             // CONFIG operacional (não hardcoded), com máscara.
             CnpjArmazem = FormatoWms.Documento(_operacional.CnpjArmazem),
@@ -51,6 +52,31 @@ public sealed class ConstrutorI10 : IConstrutorI10
         };
 
         return new PayloadI10 { Empresa = new[] { empresa } };
+    }
+
+    /// <summary>
+    /// Regra do campo <c>ie</c>: CPF sempre "ISENTO"; indIEDest 2 ou 9 também; senão,
+    /// dest/IE normalizada (sem espaço, ponto, barra e hífen) quando preenchida e diferente
+    /// de "ISENTO"; IE ausente/vazia resulta em "ISENTO".
+    /// </summary>
+    internal static string InscricaoEstadual(NotaFiscal nota)
+    {
+        const string Isento = "ISENTO";
+        var doc = new string((nota.DestinatarioCnpj ?? string.Empty).Where(char.IsDigit).ToArray());
+        if (doc.Length == 11)
+        {
+            return Isento;
+        }
+
+        var ind = (nota.DestinatarioIndIeDest ?? string.Empty).Trim();
+        if (ind == "2" || ind == "9")
+        {
+            return Isento;
+        }
+
+        var ie = new string((nota.DestinatarioIe ?? string.Empty)
+            .Where(c => !char.IsWhiteSpace(c) && c != '.' && c != '/' && c != '-').ToArray());
+        return ie.Length == 0 || ie.Equals(Isento, StringComparison.OrdinalIgnoreCase) ? Isento : ie;
     }
 
     /// <inheritdoc />

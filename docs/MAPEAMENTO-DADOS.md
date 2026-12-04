@@ -24,6 +24,7 @@ Campos relevantes para I50/I60 e para o cruzamento:
 | Emissão                    | `ide/dhEmi`                                      | `2025-12-15T08:29:34-03:00`      |
 | Emitente CNPJ / nome       | `emit/CNPJ`, `emit/xNome`                        | `01838723009850` / BRF S.A.      |
 | Destinatário CNPJ / nome   | `dest/CNPJ`, `dest/xNome`                        | `28288914000119` / FREE MAN ...  |
+| Destinatário IE (I10 `ie`) | `dest/IE`, `dest/indIEDest`                    | IE normalizada (só sem `. / -` e espaços). `ISENTO` se destinatário CPF, indIEDest 2 ou 9, ou IE ausente/vazia (CPF tem precedência) |
 | **Pedido do cliente**      | `det/prod/xPed`                                  | `0774534`                        |
 | Item — código produto      | `det/prod/cProd`                                 | `175894`                         |
 | Item — EAN                 | `det/prod/cEAN`                                  | `17891515645813`                 |

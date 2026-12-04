@@ -35,9 +35,9 @@ public sealed record EmpresaI10
     [JsonPropertyName("cnpj")]
     public string Cnpj { get; init; } = string.Empty;
 
-    /// <summary>Inscrição estadual — não extraída do XML; default "ISENTO" (template).</summary>
+    /// <summary>Inscrição estadual — regra no ConstrutorI10 (dest/IE normalizada ou "ISENTO").</summary>
     [JsonPropertyName("ie")]
-    public string Ie { get; init; } = "ISENTO";
+    public string Ie { get; init; } = string.Empty;
 
     /// <summary>Endereço/logradouro — <c>enderDest/xLgr</c>.</summary>
     [JsonPropertyName("endereco")]
