@@ -83,6 +83,12 @@ Documento curto para quem voltar ao tema. Primeiro fechamento: 09/11/2026. Pausa
 > release **2026.12.04-2** (CLI `--atualizar-i10`, publicada às 17:01): simulação 364/364; BEMAX primeiro (tx 148310087,
 > "Registrado com sucesso"); depois as outras 363 entre 17:03 e 17:06, **364 de 364 "Registrado com sucesso"**, 0 erros.
 > Resultados no servidor: `data\i10-update\resultado-canario.csv` e `resultado-geral.csv`.
+> **08/12/2026:** 20 notas de 07/12 rejeitadas na SEFAZ ("IE do local de Entrega não informada") na nota emitida pelo
+> WMS. Os XMLs da BRF estão corretos (destinatário com IE, sem grupo `<entrega>`); as empresas eram **anteriores ao
+> integrador** (cadastradas como ISENTO no WMS, nunca passaram pela I10). Update por `--atualizar-i10` a partir da
+> planilha do WMS: 20 empresas (17 filiais da LEO S A, BAXTER, DEVILLE, SAO MIGUEL ARCANJO, ULTRAGAZ), **20 de 20
+> "Registrado com sucesso"** (`data\i10-update\empresas-planilha_20261208.csv` e `resultado-planilha-0812.csv`).
+> Outros clientes antigos podem ter o mesmo problema: corrigir pela mesma rotina quando aparecerem.
 > **Atenção no servidor:** o PATH de máquina perdeu `C:\Windows\system32`, `C:\Windows` e
 > `C:\Windows\System32\WindowsPowerShell\v1.0` (algum instalador sobrescreveu). O integrador não depende disso,
 > mas tarefas agendadas e scripts que chamam `schtasks`/`powershell` sem caminho completo falham. Corrigir com a TI.
