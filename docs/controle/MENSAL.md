@@ -42,7 +42,8 @@ Detalhe por semana em `docs/controle/SEMANAL.md`; mestre em `docs/CONTROLE-ESFOR
 | Semana | Período | Humana | IA | Total |
 |--------|---------|--------|-----|-------|
 | W49 | 04/12 | 4,0 | 3,0 | 7,0 |
-| **Total parcial do mês** | | **4,0** | **3,0** | **7,0** |
+| W50 (parcial) | 08/12 | 1,2 | 0,8 | 2,0 |
+| **Total parcial do mês** | | **5,2** | **3,8** | **9,0** |
 
 > 04/12: correção urgente da I10 (IE) e update de 364 empresas no WMS. Projeto em modo de manutenção.
 

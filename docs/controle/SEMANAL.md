@@ -47,6 +47,13 @@ quantidade da I60 (retomar terça 03/11).
 
 ---
 
+## Semana 2026-W50 (07/dez a 13/dez) — manutenção
+
+| Data | Humana | IA | Total | Marcos |
+|------|--------|-----|-------|--------|
+| 2026-12-08 | 1,2 | 0,8 | 2,0 | Rejeições "IE do local de Entrega não informada": IE de 20 clientes antigos corrigida via `--atualizar-i10` (20/20 OK) |
+| **Total parcial** | **1,2** | **0,8** | **2,0** | |
+
 ## Semana 2026-W49 (30/nov a 06/dez) — manutenção
 
 | Data | Humana | IA | Total | Marcos |
